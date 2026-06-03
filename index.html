@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Memory Jar ❤️</title>
+
+<style>
+body {
+margin: 0;
+padding: 0;
+font-family: "Segoe UI", sans-serif;
+background: linear-gradient(135deg, #fff5f5, #ffe6f0);
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+color: #333;
+}
+
+h1 {
+margin-top: 40px;
+color: #d63384;
+}
+
+.subtitle {
+margin-bottom: 20px;
+font-size: 18px;
+}
+
+.progress {
+margin-bottom: 20px;
+font-weight: bold;
+color: #666;
+}
+
+.jar {
+font-size: 140px;
+cursor: pointer;
+user-select: none;
+transition: transform 0.2s;
+}
+
+.jar:hover {
+transform: scale(1.05);
+}
+
+.shake {
+animation: shake 0.8s ease;
+}
+
+@keyframes shake {
+0% { transform: rotate(0deg); }
+20% { transform: rotate(-12deg); }
+40% { transform: rotate(12deg); }
+60% { transform: rotate(-12deg); }
+80% { transform: rotate(12deg); }
+100% { transform: rotate(0deg); }
+}
+
+.note {
+width: min(90%, 500px);
+background: white;
+margin-top: 30px;
+padding: 25px;
+border-radius: 16px;
+box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+
+opacity: 0;
+transform: translateY(-20px);
+
+transition: all 0.4s ease;
+}
+
+.note.show {
+opacity: 1;
+transform: translateY(0);
+}
+
+.question-id {
+color: #d63384;
+font-size: 14px;
+margin-bottom: 10px;
+}
+
+.question-text {
+font-size: 22px;
+line-height: 1.5;
+}
+
+.footer {
+margin-top: 30px;
+color: #888;
+font-size: 14px;
+}
+
+.reset-btn {
+margin-top: 25px;
+padding: 10px 18px;
+border: none;
+border-radius: 8px;
+background: #d63384;
+color: white;
+cursor: pointer;
+}
+
+.reset-btn:hover {
+opacity: 0.9;
+}
+</style>
+</head>
+<body>
+
+<h1>Happy Anniversary ❤️</h1>
+
+<div class="subtitle">
+6 Years. Countless Memories. One Story.
+</div>
+
+<div class="progress" id="progress"></div>
+
+<div id="jar" class="jar">🫙</div>
+
+<div id="note" class="note">
+<div id="questionId" class="question-id"></div>
+<div id="questionText" class="question-text"></div>
+</div>
+
+<button class="reset-btn" onclick="resetJar()">
+Reset Jar
+</button>
+
+<div class="footer">
+Click the jar to pull a memory chit ❤️
+</div>
+
+<script>
+
+const questions = [
+{ id: 1, text: "What was your first impression of me?" },
+{ id: 2, text: "When did you first realize you loved me?" },
+{ id: 3, text: "Which memory of us makes you smile instantly?" },
+{ id: 4, text: "What is your favourite photo of us?" },
+{ id: 5, text: "What is one thing I do that makes you feel loved?" },
+{ id: 6, text: "What's your favourite late-night conversation we've had?" },
+{ id: 7, text: "What is one thing we do better than most couples?" },
+{ id: 8, text: "Which year of our relationship felt most special?" },
+{ id: 9, text: "Describe our relationship in three words." },
+{ id: 10, text: "What is one dream you want us to achieve together?" },
+{ id: 11, text: "What habit of mine secretly makes you smile?" },
+{ id: 12, text: "What is your favourite thing about us?" },
+{ id: 13, text: "What's one place you want us to visit together?" },
+{ id: 14, text: "Which conversation changed us for the better?" },
+{ id: 15, text: "What future memory are you most excited for?" }
+];
+
+let remainingQuestions =
+JSON.parse(localStorage.getItem("memoryJarQuestions"));
+
+if (!remainingQuestions) {
+remainingQuestions = [...questions];
+}
+
+const totalQuestions = questions.length;
+
+const jar = document.getElementById("jar");
+const note = document.getElementById("note");
+const progress = document.getElementById("progress");
+
+function updateProgress() {
+const opened = totalQuestions - remainingQuestions.length;
+progress.innerText =
+`Opened ${opened} of ${totalQuestions} chits`;
+}
+
+updateProgress();
+
+jar.addEventListener("click", () => {
+
+if (remainingQuestions.length === 0) {
+
+document.getElementById("questionId").innerHTML = "❤️";
+document.getElementById("questionText").innerHTML = `
+Congratulations, love.<br><br>
+
+You've opened every chit in the jar,
+but we've only opened a tiny part
+of our story.<br><br>
+
+Thank you for choosing us,
+every single day.<br><br>
+
+Happy Anniversary ❤️
+`;
+
+note.classList.add("show");
+return;
+}
+
+jar.classList.add("shake");
+
+setTimeout(() => {
+
+jar.classList.remove("shake");
+
+const randomIndex =
+Math.floor(Math.random() * remainingQuestions.length);
+
+const selected =
+remainingQuestions[randomIndex];
+
+remainingQuestions.splice(randomIndex, 1);
+
+localStorage.setItem(
+"memoryJarQuestions",
+JSON.stringify(remainingQuestions)
+);
+
+document.getElementById("questionId").innerText =
+`Chit #${selected.id}`;
+
+document.getElementById("questionText").innerText =
+selected.text;
+
+note.classList.remove("show");
+
+setTimeout(() => {
+note.classList.add("show");
+}, 50);
+
+updateProgress();
+
+}, 800);
+
+});
+
+function resetJar() {
+localStorage.removeItem("memoryJarQuestions");
+location.reload();
+}
+
+</script>
+
+</body>
+</html>
